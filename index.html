@@ -6,75 +6,181 @@
 <title>لوحة المهام</title>
 <style>
   @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap");
-  :root { --main: #2F5D62; --bg: #F4F6F5; --card: #FFFFFF; --text: #1F2A2C; }
+  :root { --main: #2F5D62; --bg: #F4F6F5; --card: #FFFFFF; --text: #1F2A2C; --muted: #5B6B6E; }
   * { box-sizing: border-box; font-family: "Cairo", Tahoma, sans-serif; }
-  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--text); }
-  .card { background: var(--card); width: 360px; padding: 32px 28px; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
-  .brand { text-align: center; font-size: 22px; font-weight: 700; color: var(--main); margin-bottom: 6px; }
-  .sub { text-align: center; font-size: 14px; color: #5B6B6E; margin-bottom: 22px; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+  .auth { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  .card { background: var(--card); padding: 28px; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.08); margin-bottom: 16px; }
+  .brand { font-size: 22px; font-weight: 700; color: var(--main); margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
   .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
-  .tabs button { flex: 1; padding: 10px; border: 1px solid var(--main); background: #fff; color: var(--main); border-radius: 8px; cursor: pointer; font-family: inherit; }
-  .tabs button.active { background: var(--main); color: #fff; }
+  .tabs button, .btn { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--main); cursor: pointer; font-size: 15px; }
+  .tabs button { flex: 1; background: #fff; color: var(--main); }
+  .tabs button.active, .btn { background: var(--main); color: #fff; }
+  .btn.ghost { background: #fff; color: var(--main); }
   label { display: block; font-size: 14px; margin: 10px 0 6px; }
-  input { width: 100%; padding: 10px 12px; border: 1px solid #C9D2D0; border-radius: 8px; font-size: 15px; font-family: inherit; }
-  .submit { width: 100%; margin-top: 18px; padding: 12px; background: var(--main); color: #fff; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-family: inherit; }
-  .msg { margin-top: 12px; font-size: 14px; text-align: center; min-height: 20px; }
-  .msg.err { color: #B00020; } .msg.ok { color: #1B6E3A; }
-  .hidden { display: none; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid #C9D2D0; border-radius: 8px; font-size: 15px; background: #fff; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 10px; text-align: center; font-size: 13px; color: var(--muted); }
+  .stat b { display: block; font-size: 20px; color: var(--main); }
+  .task { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #E4EAE8; }
+  .task:last-child { border-bottom: none; }
+  .task small { color: var(--muted); }
+  .msg { font-size: 14px; min-height: 20px; margin-top: 10px; text-align: center; }
+  .err { color: #B00020; } .ok { color: #1B6E3A; }
+  .hidden { display: none !important; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="brand">لوحة المهام</div>
-  <div class="sub">سجّل دخولك لمتابعة مهامك وفريقك</div>
-  <div class="tabs">
-    <button class="active" id="tabLogin">تسجيل الدخول</button>
-    <button id="tabRegister">تسجيل لأول مرة</button>
+
+<div class="auth" id="authView">
+  <div class="card" style="width:360px">
+    <div class="brand" style="text-align:center">لوحة المهام</div>
+    <div class="sub" style="text-align:center">سجّل دخولك لمتابعة مهامك وفريقك</div>
+    <div class="tabs">
+      <button class="active" id="tabLogin">تسجيل الدخول</button>
+      <button id="tabRegister">تسجيل لأول مرة</button>
+    </div>
+    <form id="formLogin">
+      <label for="email">الإيميل</label>
+      <input id="email" type="email" required>
+      <label for="pw">كلمة المرور</label>
+      <input id="pw" type="password" required>
+      <button class="btn" style="width:100%;margin-top:16px" type="submit">تسجيل الدخول</button>
+    </form>
+    <form id="formRegister" class="hidden">
+      <label for="name">الاسم</label>
+      <input id="name" required>
+      <label for="title">المنصب</label>
+      <input id="title">
+      <label for="remail">الإيميل</label>
+      <input id="remail" type="email" required>
+      <label for="phone">رقم الجوال</label>
+      <input id="phone" type="tel">
+      <label for="rpw">كلمة المرور (8 أحرف على الأقل)</label>
+      <input id="rpw" type="password" minlength="8" required>
+      <button class="btn" style="width:100%;margin-top:16px" type="submit">إنشاء الحساب</button>
+    </form>
+    <div class="msg" id="authMsg"></div>
   </div>
-  <form id="formLogin">
-    <label for="email">الإيميل</label>
-    <input id="email" type="email" required>
-    <label for="pw">كلمة المرور</label>
-    <input id="pw" type="password" required>
-    <button class="submit" type="submit">تسجيل الدخول</button>
-  </form>
-  <form id="formRegister" class="hidden">
-    <label for="name">الاسم</label>
-    <input id="name" required>
-    <label for="title">المنصب</label>
-    <input id="title">
-    <label for="remail">الإيميل</label>
-    <input id="remail" type="email" required>
-    <label for="phone">رقم الجوال</label>
-    <input id="phone" type="tel">
-    <label for="rpw">كلمة المرور (8 أحرف على الأقل)</label>
-    <input id="rpw" type="password" minlength="8" required>
-    <button class="submit" type="submit">إنشاء الحساب</button>
-  </form>
-  <div class="msg" id="msg"></div>
 </div>
+
+<div class="wrap hidden" id="appView">
+  <div class="top">
+    <div>
+      <div class="brand">أهلاً، <span id="who"></span></div>
+      <div class="sub" id="meta"></div>
+    </div>
+    <button class="btn ghost" id="logout">خروج</button>
+  </div>
+
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><b id="sTotal">0</b>الكل</div>
+      <div class="stat"><b id="sProg">0</b>قيد التنفيذ</div>
+      <div class="stat"><b id="sDone">0</b>منجزة</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="brand" style="font-size:17px">مهامي</div>
+    <form id="formTask" style="margin-top:12px">
+      <div class="row">
+        <input id="tTitle" placeholder="اكتب مهمة جديدة" required>
+        <input id="tDate" type="date" style="max-width:160px">
+        <button class="btn" type="submit">إضافة</button>
+      </div>
+    </form>
+    <div id="tasks"></div>
+    <div class="msg" id="appMsg"></div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   const sb = supabase.createClient("https://fkxbsheosrrrkymecmxb.supabase.co", "sb_publishable_nAnZ-abqJ8PALsdQh6BS-g_GuB-MFgr");
   const $ = id => document.getElementById(id);
-  const msg = (t, ok) => { $("msg").textContent = t; $("msg").className = "msg " + (ok ? "ok" : "err"); };
-  $("tabLogin").onclick = () => { $("tabLogin").classList.add("active"); $("tabRegister").classList.remove("active"); $("formLogin").classList.remove("hidden"); $("formRegister").classList.add("hidden"); msg(""); };
-  $("tabRegister").onclick = () => { $("tabRegister").classList.add("active"); $("tabLogin").classList.remove("active"); $("formRegister").classList.remove("hidden"); $("formLogin").classList.add("hidden"); msg(""); };
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const showMsg = (id, t, ok) => { $(id).textContent = t; $(id).className = "msg " + (ok ? "ok" : "err"); };
+
+  $("tabLogin").onclick = () => { $("tabLogin").classList.add("active"); $("tabRegister").classList.remove("active"); $("formLogin").classList.remove("hidden"); $("formRegister").classList.add("hidden"); };
+  $("tabRegister").onclick = () => { $("tabRegister").classList.add("active"); $("tabLogin").classList.remove("active"); $("formRegister").classList.remove("hidden"); $("formLogin").classList.add("hidden"); };
+
   $("formLogin").onsubmit = async e => {
     e.preventDefault();
     const { error } = await sb.auth.signInWithPassword({ email: $("email").value, password: $("pw").value });
-    if (error) return msg("البيانات غير صحيحة، أو لم تؤكد إيميلك بعد.");
-    msg("تم تسجيل الدخول بنجاح.", true);
+    if (error) return showMsg("authMsg", "البيانات غير صحيحة، أو لم تؤكد إيميلك بعد.");
+    await showApp();
   };
+
   $("formRegister").onsubmit = async e => {
     e.preventDefault();
-    const { data, error } = await sb.auth.signUp({ email: $("remail").value, password: $("rpw").value, options: { data: { full_name: $("name").value, job_title: $("title").value, phone: $("phone").value } } });
-    if (error) return msg("تعذر إنشاء الحساب: " + error.message);
-    if (data.user && data.session) {
-      await sb.from("profiles").upsert({ id: data.user.id, full_name: $("name").value, job_title: $("title").value, phone: $("phone").value });
-    }
-    msg("تم إنشاء الحساب. أكد إيميلك من الرسالة اللي وصلتك، ثم سجّل دخولك.", true);
+    const { data, error } = await sb.auth.signUp({
+      email: $("remail").value, password: $("rpw").value,
+      options: { data: { full_name: $("name").value, job_title: $("title").value, phone: $("phone").value } }
+    });
+    if (error) return showMsg("authMsg", "تعذر إنشاء الحساب: " + error.message);
+    if (data.session) { await showApp(); return; }
+    showMsg("authMsg", "تم إنشاء الحساب. أكّد إيميلك من الرسالة، ثم سجّل دخولك.", true);
   };
+
+  $("logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+  async function ensureProfile(user) {
+    const { data } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+    if (data) return data;
+    const m = user.user_metadata || {};
+    const row = { id: user.id, full_name: m.full_name || user.email, job_title: m.job_title || "", phone: m.phone || "" };
+    await sb.from("profiles").upsert(row);
+    return row;
+  }
+
+  async function showApp() {
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) return;
+    const p = await ensureProfile(user);
+    $("authView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+    $("who").textContent = p.full_name;
+    $("meta").textContent = p.job_title || "";
+    await loadTasks(user.id);
+  }
+
+  async function loadTasks(uid) {
+    const { data, error } = await sb.from("tasks").select("*").or(`owner_id.eq.${uid},created_by.eq.${uid}`).order("due_date", { ascending: true, nullsFirst: false });
+    if (error) return showMsg("appMsg", "تعذر تحميل المهام: " + error.message);
+    const list = data || [];
+    $("sTotal").textContent = list.length;
+    $("sProg").textContent = list.filter(t => t.status === "in_progress").length;
+    $("sDone").textContent = list.filter(t => t.status === "done" || t.status === "approved").length;
+    $("tasks").innerHTML = list.length ? list.map(t => `
+      <div class="task">
+        <div><div>${esc(t.title)}</div><small>${t.due_date ? "التاريخ: " + esc(t.due_date) : "بدون تاريخ"} · ${t.progress}%</small></div>
+        <select data-id="${t.id}" class="statusSel" style="max-width:150px">
+          ${["todo","in_progress","paused","pending_approval","done","approved"].map(s => `<option value="${s}" ${s === t.status ? "selected" : ""}>${({todo:"قائمة",in_progress:"قيد التنفيذ",paused:"متوقفة",pending_approval:"بانتظار الاعتماد",done:"منجزة",approved:"معتمدة"})[s]}</option>`).join("")}
+        </select>
+      </div>`).join("") : "<div class='msg'>ما فيه مهام بعد. أضف أول مهمة.</div>";
+    document.querySelectorAll(".statusSel").forEach(sel => sel.onchange = async () => {
+      const { error } = await sb.from("tasks").update({ status: sel.value, progress: sel.value === "done" || sel.value === "approved" ? 100 : undefined }).eq("id", sel.dataset.id);
+      if (error) showMsg("appMsg", "تعذر التحديث: " + error.message);
+      else loadTasks(uid);
+    });
+  }
+
+  $("formTask").onsubmit = async e => {
+    e.preventDefault();
+    const { data: { user } } = await sb.auth.getUser();
+    const { error } = await sb.from("tasks").insert({ title: $("tTitle").value, due_date: $("tDate").value || null, owner_id: user.id, created_by: user.id, is_personal: true });
+    if (error) return showMsg("appMsg", "تعذر الإضافة: " + error.message);
+    $("tTitle").value = ""; $("tDate").value = "";
+    showMsg("appMsg", "تمت إضافة المهمة.", true);
+    await loadTasks(user.id);
+  };
+
+  showApp();
 </script>
 </body>
 </html>
