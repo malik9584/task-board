@@ -6,20 +6,21 @@
 <title>لوحة المهام</title>
 <style>
   @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap");
-  :root { --main:#2F5D62; --bg:#F4F6F5; --card:#fff; --text:#1F2A2C; --muted:#5B6B6E; --line:#E4EAE8; }
+  :root { --main:#2F5D62; --bg:#F4F6F5; --card:#fff; --text:#1F2A2C; --muted:#5B6B6E; --line:#E4EAE8; --warn:#B26A00; }
   * { box-sizing:border-box; font-family:"Cairo",Tahoma,sans-serif; }
   body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); }
-  .wrap { max-width:780px; margin:0 auto; padding:20px 14px; }
+  .wrap { max-width:840px; margin:0 auto; padding:20px 14px; }
   .auth { display:flex; justify-content:center; align-items:center; min-height:100vh; }
-  .card { background:var(--card); padding:22px; border-radius:14px; box-shadow:0 6px 24px rgba(0,0,0,.07); margin-bottom:14px; }
+  .card { background:var(--card); padding:20px; border-radius:14px; box-shadow:0 6px 24px rgba(0,0,0,.07); margin-bottom:14px; }
   .brand { font-size:22px; font-weight:700; color:var(--main); }
   .sub { color:var(--muted); font-size:14px; margin-top:4px; }
   .tabs { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
-  .tab, .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--main); cursor:pointer; font-size:15px; background:#fff; color:var(--main); }
+  .tab, .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--main); cursor:pointer; font-size:14px; background:#fff; color:var(--main); }
   .tab.active, .btn { background:var(--main); color:#fff; }
   .btn.ghost { background:#fff; color:var(--main); }
+  .btn.warn { background:#fff; color:var(--warn); border-color:var(--warn); }
   label { display:block; font-size:14px; margin:10px 0 6px; }
-  input, select { width:100%; padding:9px 11px; border:1px solid #C9D2D0; border-radius:8px; font-size:15px; background:#fff; }
+  input, select, textarea { width:100%; padding:9px 11px; border:1px solid #C9D2D0; border-radius:8px; font-size:15px; background:#fff; }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .row > * { flex:1 1 140px; }
   .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
@@ -34,15 +35,22 @@
   .msg { font-size:14px; min-height:20px; margin-top:10px; text-align:center; }
   .err { color:#B00020; } .ok { color:#1B6E3A; }
   .hidden { display:none !important; }
-  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px; flex-wrap:wrap; }
   .small { font-size:13px; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:10px; background:var(--bg); font-size:12px; color:var(--muted); }
+  .pill.warn { background:#FFF3E0; color:var(--warn); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:8px; border-bottom:1px solid var(--line); text-align:right; }
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; padding:14px; }
+  .modal { background:#fff; border-radius:14px; padding:20px; width:100%; max-width:420px; }
 </style>
 </head>
 <body>
 
+<!-- ============ الدخول ============ -->
 <div class="auth" id="authView">
   <div class="card" style="width:360px">
-    <div class="brand" style="text-align:center">لوحة المهام</div>
+    <div class="brand" id="brandAuth" style="text-align:center">لوحة المهام</div>
     <div class="sub" style="text-align:center">سجّل دخولك لمتابعة مهامك وفريقك</div>
     <div class="tabs" style="margin-top:16px">
       <button class="tab active" id="tabLogin" style="flex:1">تسجيل الدخول</button>
@@ -65,18 +73,28 @@
   </div>
 </div>
 
+<!-- ============ التطبيق ============ -->
 <div class="wrap hidden" id="appView">
   <div class="top">
-    <div><div class="brand">أهلاً، <span id="who"></span></div><div class="sub" id="meta"></div></div>
-    <button class="btn ghost" id="logout">خروج</button>
+    <div><div class="brand" id="brandApp">لوحة المهام</div><div class="sub">أهلاً، <span id="who"></span> <span class="pill" id="roleTag"></span></div></div>
+    <div class="row" style="flex:0 0 auto">
+      <button class="btn ghost" id="openProfile">بياناتي</button>
+      <button class="btn ghost" id="logout">خروج</button>
+    </div>
   </div>
 
-  <div class="tabs">
+  <div class="tabs" id="navTabs">
     <button class="tab active" data-view="mine">مهامي</button>
     <button class="tab" data-view="team">مهام الفريق</button>
+    <button class="tab" data-view="projects">الشركات والمشاريع</button>
+    <button class="tab" data-view="approvals" id="tabApprovals">اعتماد التواريخ</button>
+    <button class="tab" data-view="evals">التقييم</button>
+    <button class="tab" data-view="people" id="tabPeople">الفريق</button>
+    <button class="tab" data-view="settings" id="tabSettings">الإعدادات</button>
   </div>
 
-  <div class="card">
+  <!-- لوحة الإحصاءات -->
+  <div class="card" id="statsCard">
     <div class="stats">
       <div class="stat"><b id="sTotal">0</b>الكل</div>
       <div class="stat"><b id="sProg">0</b>قيد التنفيذ</div>
@@ -85,34 +103,29 @@
     </div>
   </div>
 
-  <div class="card">
+  <!-- فلاتر -->
+  <div class="card" id="filtersCard">
     <div class="row">
-      <select id="fStatus">
-        <option value="">كل الحالات</option>
-        <option value="todo">قائمة</option>
-        <option value="in_progress">قيد التنفيذ</option>
-        <option value="paused">متوقفة</option>
-        <option value="pending_approval">بانتظار الاعتماد</option>
-        <option value="done">منجزة</option>
-        <option value="approved">معتمدة</option>
-      </select>
-      <select id="fPeriod">
-        <option value="">كل التواريخ</option>
-        <option value="today">اليوم</option>
-        <option value="week">هذا الأسبوع</option>
-        <option value="month">هذا الشهر</option>
-      </select>
-      <select id="fPerson" class="hidden"><option value="">كل الموظفين</option></select>
+      <select id="fStatus"><option value="">كل الحالات</option><option value="todo">قائمة</option><option value="in_progress">قيد التنفيذ</option><option value="paused">متوقفة</option><option value="pending_approval">بانتظار الاعتماد</option><option value="done">منجزة</option><option value="approved">معتمدة</option></select>
+      <select id="fPeriod"><option value="">كل التواريخ</option><option value="today">اليوم</option><option value="week">هذا الأسبوع</option><option value="month">هذا الشهر</option></select>
+      <select id="fCompany"><option value="">كل الشركات</option></select>
+      <select id="fPerson"><option value="">كل الموظفين</option></select>
     </div>
   </div>
 
-  <div class="card">
-    <div class="brand" style="font-size:17px">إضافة مهمة</div>
+  <!-- إضافة مهمة -->
+  <div class="card" id="addCard">
+    <div class="brand" style="font-size:16px">إضافة مهمة</div>
     <form id="formTask" style="margin-top:10px">
       <div class="row">
         <input id="tTitle" placeholder="عنوان المهمة" required>
         <input id="tDate" type="date">
         <select id="tAssign"><option value="">أسندها لنفسي</option></select>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <select id="tCompany"><option value="">بدون شركة</option></select>
+        <input id="tProject" placeholder="المشروع أو الملف أو الإدارة">
+        <select id="tWatcher"><option value="">بدون مراقب</option></select>
       </div>
       <div class="row" style="margin-top:8px">
         <label class="small" style="flex:0 0 auto"><input type="checkbox" id="tPersonal" style="width:auto"> شخصية (لا يراها أحد)</label>
@@ -121,11 +134,32 @@
     </form>
   </div>
 
-  <div class="card">
-    <div id="tasks"></div>
-    <div class="msg" id="appMsg"></div>
+  <div class="card" id="listCard"><div id="tasks"></div><div class="msg" id="appMsg"></div></div>
+
+  <!-- الشركات -->
+  <div class="card hidden" id="projectsCard"><div id="projectsList"></div>
+    <div class="row" style="margin-top:12px"><input id="newCompany" placeholder="اسم شركة جديدة"><button class="btn" id="addCompanyBtn" style="flex:0 0 auto">إضافة شركة</button></div>
   </div>
+
+  <!-- التقييم -->
+  <div class="card hidden" id="evalsCard"><div id="evalsBody"></div></div>
+
+  <!-- الفريق -->
+  <div class="card hidden" id="peopleCard"><div id="peopleBody"></div></div>
+
+  <!-- الإعدادات -->
+  <div class="card hidden" id="settingsCard"><div id="settingsBody"></div></div>
 </div>
+
+<!-- نافذة بياناتي -->
+<div class="modal-bg hidden" id="profileModal"><div class="modal">
+  <div class="brand" style="font-size:17px">بياناتي</div>
+  <label>الاسم</label><input id="pName">
+  <label>المنصب</label><input id="pTitle">
+  <label>الجوال</label><input id="pPhone">
+  <div class="row" style="margin-top:14px"><button class="btn" id="saveProfile">حفظ</button><button class="btn ghost" id="closeProfile">إغلاق</button></div>
+  <div class="msg" id="pMsg"></div>
+</div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -133,8 +167,11 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const LABEL = {todo:"قائمة", in_progress:"قيد التنفيذ", paused:"متوقفة", pending_approval:"بانتظار الاعتماد", done:"منجزة", approved:"معتمدة"};
-  const showMsg = (id, t, ok) => { $(id).textContent = t; $(id).className = "msg " + (ok ? "ok" : "err"); };
-  let me = null, people = {}, view = "mine";
+  const DATE_LABEL = {none:"", pending:"تاريخ بانتظار الاعتماد", approved:"تاريخ معتمد", rejected:"تاريخ مرفوض"};
+  const msgTo = (id, t, ok) => { $(id).textContent = t; $(id).className = "msg " + (ok ? "ok" : "err"); };
+  const todayStr = d => d.toISOString().slice(0,10);
+
+  let me = null, profile = null, settings = null, people = {}, companies = {}, view = "mine";
 
   // ---------- الدخول ----------
   $("tabLogin").onclick = () => { $("tabLogin").classList.add("active"); $("tabRegister").classList.remove("active"); $("formLogin").classList.remove("hidden"); $("formRegister").classList.add("hidden"); };
@@ -142,16 +179,16 @@
   $("formLogin").onsubmit = async e => {
     e.preventDefault();
     const { error } = await sb.auth.signInWithPassword({ email: $("email").value, password: $("pw").value });
-    if (error) return showMsg("authMsg", "البيانات غير صحيحة، أو لم تؤكد إيميلك بعد.");
+    if (error) return msgTo("authMsg", "البيانات غير صحيحة، أو لم تؤكد إيميلك بعد.");
     await showApp();
   };
   $("formRegister").onsubmit = async e => {
     e.preventDefault();
     const { data, error } = await sb.auth.signUp({ email: $("remail").value, password: $("rpw").value,
       options: { data: { full_name: $("name").value, job_title: $("title").value, phone: $("phone").value } } });
-    if (error) return showMsg("authMsg", "تعذر إنشاء الحساب: " + error.message);
+    if (error) return msgTo("authMsg", "تعذر إنشاء الحساب: " + error.message);
     if (data.session) return showApp();
-    showMsg("authMsg", "تم إنشاء الحساب. أكّد إيميلك من الرسالة، ثم سجّل دخولك.", true);
+    msgTo("authMsg", "تم إنشاء الحساب. أكّد إيميلك من الرسالة، ثم سجّل دخولك.", true);
   };
   $("logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
@@ -160,34 +197,74 @@
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return;
     me = user;
-    const { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-    const p = prof || { full_name: user.user_metadata?.full_name || user.email, job_title: user.user_metadata?.job_title || "" };
-    if (!prof) await sb.from("profiles").upsert({ id: user.id, full_name: p.full_name, job_title: p.job_title, phone: user.user_metadata?.phone || "" });
+    let { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+    if (!prof) {
+      const m = user.user_metadata || {};
+      prof = { id: user.id, full_name: m.full_name || user.email, job_title: m.job_title || "", phone: m.phone || "", role: "member", is_manager: false, autonomy_level: 1 };
+      await sb.from("profiles").upsert(prof);
+    }
+    profile = prof;
+    await loadSettings();
+    await loadLookups();
     $("authView").classList.add("hidden");
     $("appView").classList.remove("hidden");
-    $("who").textContent = p.full_name;
-    $("meta").textContent = p.job_title || "";
-    await loadPeople();
-    await loadTasks();
+    $("who").textContent = profile.full_name;
+    $("roleTag").textContent = profile.is_manager ? "مدير" : "موظف";
+    $("tabApprovals").classList.toggle("hidden", !profile.is_manager);
+    $("tabPeople").classList.toggle("hidden", !profile.is_manager);
+    $("tabSettings").classList.toggle("hidden", !profile.is_manager);
+    $("pName").value = profile.full_name; $("pTitle").value = profile.job_title || ""; $("pPhone").value = profile.phone || "";
+    show(view);
   }
 
-  async function loadPeople() {
-    const { data } = await sb.from("profiles").select("id, full_name");
-    people = {};
-    (data || []).forEach(p => people[p.id] = p.full_name);
-    const opts = Object.entries(people).map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("");
-    $("tAssign").innerHTML = `<option value="">أسندها لنفسي</option>` + opts;
-    $("fPerson").innerHTML = `<option value="">كل الموظفين</option>` + opts;
+  async function loadSettings() {
+    const { data } = await sb.from("settings").select("*").eq("id", 1).maybeSingle();
+    settings = data || { brand_name: "لوحة المهام", main_color: "#2F5D62", overlay: 0.25 };
+    document.documentElement.style.setProperty("--main", settings.main_color || "#2F5D62");
+    $("brandApp").textContent = settings.brand_name || "لوحة المهام";
+    $("brandAuth").textContent = settings.brand_name || "لوحة المهام";
   }
 
-  // ---------- التبويبات ----------
-  document.querySelectorAll(".tab[data-view]").forEach(b => b.onclick = () => {
+  async function loadLookups() {
+    const [{ data: ppl }, { data: comp }] = await Promise.all([
+      sb.from("profiles").select("id, full_name, is_manager"),
+      sb.from("companies").select("id, name").order("name")
+    ]);
+    people = {}; (ppl || []).forEach(p => people[p.id] = p);
+    companies = {}; (comp || []).forEach(c => companies[c.id] = c.name);
+    const pOpts = Object.values(people).map(p => `<option value="${p.id}">${esc(p.full_name)}</option>`).join("");
+    const cOpts = Object.entries(companies).map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("");
+    $("tAssign").innerHTML = `<option value="">أسندها لنفسي</option>` + pOpts;
+    $("tWatcher").innerHTML = `<option value="">بدون مراقب</option>` + pOpts;
+    $("fPerson").innerHTML = `<option value="">كل الموظفين</option>` + pOpts;
+    $("tCompany").innerHTML = `<option value="">بدون شركة</option>` + cOpts;
+    $("fCompany").innerHTML = `<option value="">كل الشركات</option>` + cOpts;
+  }
+
+  // ---------- التنقل ----------
+  document.querySelectorAll("#navTabs .tab").forEach(b => b.onclick = () => {
     view = b.dataset.view;
-    document.querySelectorAll(".tab[data-view]").forEach(x => x.classList.toggle("active", x === b));
-    $("fPerson").classList.toggle("hidden", view !== "team");
-    loadTasks();
+    document.querySelectorAll("#navTabs .tab").forEach(x => x.classList.toggle("active", x === b));
+    show(view);
   });
-  ["fStatus","fPeriod","fPerson"].forEach(id => $(id).onchange = loadTasks);
+  ["fStatus","fPeriod","fCompany","fPerson"].forEach(id => $(id).onchange = () => loadTasks());
+
+  function show(v) {
+    const taskViews = ["mine","team","approvals"];
+    $("statsCard").classList.toggle("hidden", !taskViews.includes(v));
+    $("filtersCard").classList.toggle("hidden", !["mine","team"].includes(v));
+    $("addCard").classList.toggle("hidden", !["mine","team"].includes(v));
+    $("listCard").classList.toggle("hidden", !taskViews.includes(v));
+    $("projectsCard").classList.toggle("hidden", v !== "projects");
+    $("evalsCard").classList.toggle("hidden", v !== "evals");
+    $("peopleCard").classList.toggle("hidden", v !== "people");
+    $("settingsCard").classList.toggle("hidden", v !== "settings");
+    if (taskViews.includes(v)) loadTasks();
+    if (v === "projects") loadProjects();
+    if (v === "evals") loadEvals();
+    if (v === "people") loadPeopleAdmin();
+    if (v === "settings") loadSettingsAdmin();
+  }
 
   // ---------- المهام ----------
   function periodRange(p) {
@@ -198,45 +275,59 @@
     return null;
   }
 
+  async function fetchTasks({ forView = view, filters = true } = {}) {
+    let q = sb.from("tasks").select("*").order("due_date", { ascending: true, nullsFirst: false });
+    if (forView === "mine") q = q.or(`owner_id.eq.${me.id},created_by.eq.${me.id}`);
+    else if (forView === "approvals") q = q.eq("date_status", "pending");
+    else q = q.eq("is_personal", false);
+    if (filters) {
+      const st = $("fStatus").value; if (st) q = q.eq("status", st);
+      const cmp = $("fCompany").value; if (cmp) q = q.eq("company_id", cmp);
+      const per = $("fPerson").value; if (per && forView === "team") q = q.eq("owner_id", per);
+      const r = periodRange($("fPeriod").value);
+      if (r) q = q.gte("due_date", todayStr(r[0])).lt("due_date", todayStr(r[1]));
+    }
+    const { data, error } = await q;
+    return { data: data || [], error };
+  }
+
   async function loadTasks() {
     if (!me) return;
-    let q = sb.from("tasks").select("*").order("due_date", { ascending: true, nullsFirst: false });
-    if (view === "mine") q = q.or(`owner_id.eq.${me.id},created_by.eq.${me.id}`);
-    else {
-      const who = $("fPerson").value;
-      q = q.eq("is_personal", false);
-      if (who) q = q.eq("owner_id", who);
-    }
-    const st = $("fStatus").value; if (st) q = q.eq("status", st);
-    const range = periodRange($("fPeriod").value);
-    if (range) q = q.gte("due_date", range[0].toISOString().slice(0,10)).lt("due_date", range[1].toISOString().slice(0,10));
-    const { data, error } = await q;
-    if (error) return showMsg("appMsg", "تعذر تحميل المهام: " + error.message);
-    const list = data || [];
-    $("sTotal").textContent = list.length;
-    $("sProg").textContent = list.filter(t => t.status === "in_progress").length;
-    $("sWait").textContent = list.filter(t => t.status === "pending_approval").length;
-    $("sDone").textContent = list.filter(t => t.status === "done" || t.status === "approved").length;
-    $("tasks").innerHTML = list.length ? list.map(renderTask).join("") : "<div class='msg'>ما فيه مهام تطابق الفلتر.</div>";
+    if (view === "approvals") return loadApprovals();
+    const { data, error } = await fetchTasks();
+    if (error) return msgTo("appMsg", "تعذر تحميل المهام: " + error.message);
+    $("sTotal").textContent = data.length;
+    $("sProg").textContent = data.filter(t => t.status === "in_progress").length;
+    $("sWait").textContent = data.filter(t => t.status === "pending_approval").length;
+    $("sDone").textContent = data.filter(t => t.status === "done" || t.status === "approved").length;
+    $("tasks").innerHTML = data.length ? data.map(renderTask).join("") : "<div class='msg'>ما فيه مهام تطابق الفلتر.</div>";
     bindTasks();
   }
 
   function renderTask(t) {
     const mine = t.owner_id === me.id || t.created_by === me.id;
-    const owner = people[t.owner_id] || "غير مسندة";
+    const owner = people[t.owner_id]?.full_name || "غير مسندة";
+    const company = companies[t.company_id] ? ` · ${esc(companies[t.company_id])}` : "";
+    const proj = t.project_name ? ` · ${esc(t.project_name)}` : "";
+    const dateTag = t.date_status && t.date_status !== "none" ? `<span class="pill ${t.date_status === "pending" ? "warn" : ""}">${DATE_LABEL[t.date_status]}</span>` : "";
     const opts = Object.entries(LABEL).map(([k, v]) => `<option value="${k}" ${k === t.status ? "selected" : ""}>${v}</option>`).join("");
     return `
     <div class="task" data-id="${t.id}">
       <div class="task-top">
-        <div><b>${esc(t.title)}</b> ${t.is_personal ? "<span class='meta'>· شخصية</span>" : ""}
-          <div class="meta">المسند: ${esc(owner)} · التاريخ: ${t.due_date || "بدون"}</div></div>
+        <div><b>${esc(t.title)}</b> ${t.is_personal ? "<span class='pill'>شخصية</span>" : ""} ${dateTag}
+          <div class="meta">المسند: ${esc(owner)}${company}${proj} · التاريخ: ${t.due_date || "بدون"}</div>
+          ${t.date_note ? `<div class="meta">ملاحظة المدير: ${esc(t.date_note)}</div>` : ""}
+          ${t.attachment_url ? `<div class="meta"><a href="${esc(t.attachment_url)}" target="_blank">📎 مرفق</a></div>` : ""}
+        </div>
         <select class="stSel" ${mine ? "" : "disabled"} style="max-width:170px">${opts}</select>
       </div>
       <div class="bar"><i style="width:${t.progress}%"></i></div>
       <div class="row" style="margin-top:8px">
         <input type="range" min="0" max="100" step="5" value="${t.progress}" class="prog" ${mine ? "" : "disabled"} style="flex:1">
         <span class="meta" style="flex:0 0 40px">${t.progress}%</span>
-        <select class="ownSel" ${mine ? "" : "disabled"} style="max-width:180px"><option value="">إسناد لـ...</option>${Object.entries(people).map(([id,n]) => `<option value="${id}" ${id===t.owner_id?"selected":""}>${esc(n)}</option>`).join("")}</select>
+        <select class="ownSel" ${mine ? "" : "disabled"} style="max-width:180px">${Object.values(people).map(p => `<option value="${p.id}" ${p.id === t.owner_id ? "selected" : ""}>${esc(p.full_name)}</option>`).join("")}</select>
+        <input type="date" class="dateIn" value="${t.due_date || ""}" ${mine ? "" : "disabled"} style="max-width:160px">
+        ${mine ? `<label class="small" style="flex:0 0 auto;margin:0"><input type="file" class="file" style="display:none"><span class="btn ghost" style="padding:6px 10px">إرفاق</span></label>` : ""}
         ${mine ? `<button class="btn ghost del" style="flex:0 0 auto">حذف</button>` : ""}
       </div>
     </div>`;
@@ -245,44 +336,204 @@
   function bindTasks() {
     document.querySelectorAll(".task").forEach(row => {
       const id = row.dataset.id;
-      const st = row.querySelector(".stSel"), pr = row.querySelector(".prog"), ow = row.querySelector(".ownSel"), del = row.querySelector(".del");
-      if (st && !st.disabled) st.onchange = async () => {
-        const patch = { status: st.value, progress: st.value === "done" || st.value === "approved" ? 100 : undefined };
+      const st = row.querySelector(".stSel"), pr = row.querySelector(".prog"), ow = row.querySelector(".ownSel"),
+            di = row.querySelector(".dateIn"), del = row.querySelector(".del"), fi = row.querySelector(".file");
+      const save = async (patch, okMsg) => {
         const { error } = await sb.from("tasks").update(patch).eq("id", id);
-        error ? showMsg("appMsg", "تعذر التحديث: " + error.message) : loadTasks();
+        if (error) return msgTo("appMsg", "تعذر الحفظ: " + error.message);
+        msgTo("appMsg", okMsg || "تم الحفظ.", true); loadTasks();
       };
-      if (pr && !pr.disabled) pr.onchange = async () => {
-        const v = Number(pr.value);
-        const patch = { progress: v, status: v === 100 ? "done" : undefined };
-        const { error } = await sb.from("tasks").update(patch).eq("id", id);
-        error ? showMsg("appMsg", "تعذر التحديث: " + error.message) : loadTasks();
+      if (st && !st.disabled) st.onchange = () => save({ status: st.value, progress: ["done","approved"].includes(st.value) ? 100 : undefined });
+      if (pr && !pr.disabled) pr.onchange = () => { const v = Number(pr.value); save({ progress: v, status: v === 100 ? "done" : undefined }); };
+      if (ow && !ow.disabled) ow.onchange = () => save({ owner_id: ow.value });
+      if (di && !di.disabled) di.onchange = async () => {
+        const t = (await sb.from("tasks").select("created_by, owner_id").eq("id", id).single()).data;
+        const needsApproval = t && t.created_by !== t.owner_id && di.value;
+        save({ due_date: di.value || null, date_status: needsApproval ? "pending" : "none", date_note: null }, needsApproval ? "أُرسل التاريخ للاعتماد." : "تم تحديث التاريخ.");
       };
-      if (ow && !ow.disabled) ow.onchange = async () => {
-        if (!ow.value) return;
-        const { error } = await sb.from("tasks").update({ owner_id: ow.value }).eq("id", id);
-        error ? showMsg("appMsg", "تعذر الإسناد: " + error.message) : loadTasks();
+      if (fi) fi.onchange = async () => {
+        const f = fi.files[0]; if (!f) return;
+        const path = `${me.id}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const up = await sb.storage.from("board-files").upload(path, f);
+        if (up.error) return msgTo("appMsg", "تعذر الرفع: " + up.error.message);
+        const url = sb.storage.from("board-files").getPublicUrl(path).data.publicUrl;
+        save({ attachment_url: url }, "تم إرفاق الملف.");
       };
       if (del) del.onclick = async () => {
         if (!confirm("تبي تحذف هالمهمة؟")) return;
         const { error } = await sb.from("tasks").delete().eq("id", id);
-        error ? showMsg("appMsg", "تعذر الحذف: " + error.message) : loadTasks();
+        error ? msgTo("appMsg", "تعذر الحذف: " + error.message) : loadTasks();
       };
     });
   }
 
   $("formTask").onsubmit = async e => {
     e.preventDefault();
-    const personal = $("tPersonal").checked;
     const owner = $("tAssign").value || me.id;
-    const { error } = await sb.from("tasks").insert({
-      title: $("tTitle").value, due_date: $("tDate").value || null,
-      owner_id: owner, created_by: me.id, is_personal: personal || false,
-      status: "todo", progress: 0
-    });
-    if (error) return showMsg("appMsg", "تعذر الإضافة: " + error.message);
-    $("tTitle").value = ""; $("tDate").value = ""; $("tPersonal").checked = false; $("tAssign").value = "";
-    showMsg("appMsg", "تمت إضافة المهمة.", true);
+    const due = $("tDate").value || null;
+    const needsApproval = !!due && owner !== me.id;
+    const { data, error } = await sb.from("tasks").insert({
+      title: $("tTitle").value, due_date: due, owner_id: owner, created_by: me.id,
+      is_personal: $("tPersonal").checked, status: "todo", progress: 0,
+      company_id: $("tCompany").value || null, project_name: $("tProject").value || null,
+      date_status: needsApproval ? "pending" : "none"
+    }).select().single();
+    if (error) return msgTo("appMsg", "تعذر الإضافة: " + error.message);
+    if ($("tWatcher").value) await sb.from("task_watchers").insert({ task_id: data.id, user_id: $("tWatcher").value });
+    ["tTitle","tDate","tProject"].forEach(i => $(i).value = ""); $("tPersonal").checked = false; $("tAssign").value = ""; $("tCompany").value = ""; $("tWatcher").value = "";
+    msgTo("appMsg", "تمت إضافة المهمة.", true);
     await loadTasks();
+  };
+
+  // ---------- اعتماد التواريخ (للمدير) ----------
+  async function loadApprovals() {
+    if (!profile.is_manager) return msgTo("appMsg", "هذي الصفحة للمدير فقط.");
+    const { data, error } = await fetchTasks({ forView: "approvals", filters: false });
+    if (error) return msgTo("appMsg", error.message);
+    $("tasks").innerHTML = data.length ? data.map(t => `
+      <div class="task" data-id="${t.id}">
+        <div class="task-top"><div><b>${esc(t.title)}</b>
+          <div class="meta">المسند: ${esc(people[t.owner_id]?.full_name || "")} · التاريخ المقترح: ${t.due_date || "بدون"}</div></div></div>
+        <div class="row" style="margin-top:8px">
+          <input class="note" placeholder="ملاحظة (مطلوبة عند الرفض)" style="flex:2">
+          <button class="btn ap">اعتماد</button>
+          <button class="btn warn rj">رفض وطلب تعديل</button>
+        </div>
+      </div>`).join("") : "<div class='msg'>ما فيه تواريخ بانتظار الاعتماد.</div>";
+    $("sTotal").textContent = data.length; $("sProg").textContent = "-"; $("sWait").textContent = data.length; $("sDone").textContent = "-";
+    document.querySelectorAll("#tasks .task").forEach(row => {
+      const id = row.dataset.id;
+      row.querySelector(".ap").onclick = async () => {
+        const { error } = await sb.from("tasks").update({ date_status: "approved", date_note: null }).eq("id", id);
+        error ? msgTo("appMsg", error.message) : loadTasks();
+      };
+      row.querySelector(".rj").onclick = async () => {
+        const note = row.querySelector(".note").value.trim();
+        if (!note) return msgTo("appMsg", "اكتب ملاحظة قبل الرفض.");
+        const { error } = await sb.from("tasks").update({ date_status: "rejected", date_note: note }).eq("id", id);
+        error ? msgTo("appMsg", error.message) : loadTasks();
+      };
+    });
+  }
+
+  // ---------- الشركات والمشاريع ----------
+  async function loadProjects() {
+    const { data: tasks } = await sb.from("tasks").select("*").eq("is_personal", false);
+    const groups = {};
+    (tasks || []).forEach(t => {
+      const cname = companies[t.company_id] || "بدون شركة";
+      const pname = t.project_name || "عام";
+      groups[cname] = groups[cname] || {};
+      groups[cname][pname] = groups[cname][pname] || [];
+      groups[cname][pname].push(t);
+    });
+    let html = "";
+    for (const [c, projs] of Object.entries(groups)) {
+      html += `<div class="brand" style="font-size:16px;margin-top:10px">${esc(c)}</div>`;
+      for (const [p, list] of Object.entries(projs)) {
+        const avg = Math.round(list.reduce((s, t) => s + (t.progress || 0), 0) / list.length);
+        html += `<div class="task"><b>${esc(p)}</b> <span class="pill">${list.length} مهمة</span>
+          <div class="bar"><i style="width:${avg}%"></i></div><div class="meta">نسبة الإنجاز: ${avg}%</div></div>`;
+      }
+    }
+    $("projectsList").innerHTML = html || "<div class='msg'>ما فيه شركات بعد. أضف شركة من الأسفل.</div>";
+  }
+  $("addCompanyBtn").onclick = async () => {
+    const name = $("newCompany").value.trim(); if (!name) return;
+    const { error } = await sb.from("companies").insert({ name });
+    if (error) return msgTo("appMsg", error.message);
+    $("newCompany").value = ""; await loadLookups(); await loadProjects();
+  };
+
+  // ---------- التقييم ----------
+  function scoreFor(tasks) {
+    if (!tasks.length) return 0;
+    const done = tasks.filter(t => ["done","approved"].includes(t.status)).length;
+    const onTime = tasks.filter(t => ["done","approved"].includes(t.status) && (!t.due_date || new Date(t.updated_at || t.created_at) <= new Date(t.due_date + "T23:59:59"))).length;
+    return Math.round((done / tasks.length) * 70 + (onTime / tasks.length) * 30);
+  }
+  async function loadEvals() {
+    const { data: all } = await sb.from("tasks").select("*");
+    const rows = (all || []).filter(t => t.owner_id);
+    const now = new Date();
+    const periods = {
+      "يومي": new Date(now.getFullYear(), now.getMonth(), now.getDate()),
+      "أسبوعي": (() => { const s = new Date(now.getFullYear(), now.getMonth(), now.getDate()); s.setDate(s.getDate() - s.getDay()); return s; })(),
+      "شهري": new Date(now.getFullYear(), now.getMonth(), 1),
+      "ربعي": new Date(now.getFullYear(), Math.floor(now.getMonth()/3)*3, 1),
+      "سنوي": new Date(now.getFullYear(), 0, 1)
+    };
+    const targets = profile.is_manager ? Object.keys(people) : [me.id];
+    let html = `<div class="brand" style="font-size:16px">تقييم الإنجاز</div>`;
+    if (profile.is_manager) html += `<div class="meta">تظهر لك كل الفريق. الموظف يشوف تقييمه فقط.</div>`;
+    html += `<table style="margin-top:10px"><tr><th>الموظف</th><th>يومي</th><th>أسبوعي</th><th>شهري</th><th>ربعي</th><th>سنوي</th></tr>`;
+    for (const uid of targets) {
+      const mineRows = rows.filter(t => t.owner_id === uid);
+      html += `<tr><td>${esc(people[uid]?.full_name || "")}</td>`;
+      for (const start of Object.values(periods)) {
+        const inP = mineRows.filter(t => new Date(t.created_at) >= start);
+        html += `<td>${scoreFor(inP)}%</td>`;
+      }
+      html += `</tr>`;
+    }
+    html += `</table><div class="meta" style="margin-top:8px">الدرجة = 70% نسبة الإنجاز + 30% الالتزام بالتاريخ.</div>`;
+    $("evalsBody").innerHTML = html;
+  }
+
+  // ---------- الفريق (للمدير) ----------
+  async function loadPeopleAdmin() {
+    if (!profile.is_manager) return msgTo("appMsg", "هذي الصفحة للمدير فقط.");
+    const { data } = await sb.from("profiles").select("*").order("full_name");
+    let html = `<div class="brand" style="font-size:16px">بيانات الفريق ومستويات الاستقلالية</div>
+      <table style="margin-top:10px"><tr><th>الاسم</th><th>المنصب</th><th>الجوال</th><th>الاستقلالية</th><th>مدير؟</th></tr>`;
+    (data || []).forEach(p => {
+      html += `<tr data-id="${p.id}"><td>${esc(p.full_name)}</td><td>${esc(p.job_title || "")}</td><td>${esc(p.phone || "")}</td>
+        <td><select class="aut" style="max-width:120px">${[1,2,3].map(n => `<option value="${n}" ${n === p.autonomy_level ? "selected" : ""}>${["","يسأل دائماً","ينفذ الروتيني","ينفذ ويخبر"][n]}</option>`).join("")}</select></td>
+        <td><input type="checkbox" class="mgr" ${p.is_manager ? "checked" : ""} style="width:auto"></td></tr>`;
+    });
+    html += `</table>`;
+    $("peopleBody").innerHTML = html;
+    document.querySelectorAll("#peopleBody tr[data-id]").forEach(r => {
+      const id = r.dataset.id;
+      r.querySelector(".aut").onchange = async e => { await sb.from("profiles").update({ autonomy_level: Number(e.target.value) }).eq("id", id); msgTo("appMsg", "تم حفظ مستوى الاستقلالية.", true); };
+      r.querySelector(".mgr").onchange = async e => { await sb.from("profiles").update({ is_manager: e.target.checked }).eq("id", id); msgTo("appMsg", "تم تحديث الصلاحية.", true); };
+    });
+  }
+
+  // ---------- الإعدادات (للمدير) ----------
+  async function loadSettingsAdmin() {
+    if (!profile.is_manager) return msgTo("appMsg", "هذي الصفحة للمدير فقط.");
+    $("settingsBody").innerHTML = `
+      <div class="brand" style="font-size:16px">الإعدادات</div>
+      <label>اسم المنصة</label><input id="sBrand" value="${esc(settings.brand_name || "")}">
+      <label>اللون الرئيسي</label><input id="sColor" type="color" value="${settings.main_color || "#2F5D62"}">
+      <label>شفافية الخلفية</label><input id="sOverlay" type="range" min="0" max="0.8" step="0.05" value="${settings.overlay || 0.25}">
+      <label>شعار الشركة</label><input id="sLogo" type="file" accept="image/*">
+      <div class="row" style="margin-top:14px"><button class="btn" id="sSave">حفظ الإعدادات</button></div>
+      <div class="msg" id="sMsg"></div>`;
+    $("sSave").onclick = async () => {
+      let logo_url = settings.logo_url;
+      const f = $("sLogo").files[0];
+      if (f) {
+        const path = `logo/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const up = await sb.storage.from("board-files").upload(path, f);
+        if (up.error) return msgTo("sMsg", "تعذر رفع الشعار: " + up.error.message);
+        logo_url = sb.storage.from("board-files").getPublicUrl(path).data.publicUrl;
+      }
+      const patch = { brand_name: $("sBrand").value, main_color: $("sColor").value, overlay: Number($("sOverlay").value), logo_url };
+      const { error } = await sb.from("settings").update(patch).eq("id", 1);
+      if (error) return msgTo("sMsg", error.message);
+      await loadSettings(); msgTo("sMsg", "تم حفظ الإعدادات.", true);
+    };
+  }
+
+  // ---------- بياناتي ----------
+  $("openProfile").onclick = () => $("profileModal").classList.remove("hidden");
+  $("closeProfile").onclick = () => $("profileModal").classList.add("hidden");
+  $("saveProfile").onclick = async () => {
+    const { error } = await sb.from("profiles").update({ full_name: $("pName").value, job_title: $("pTitle").value, phone: $("pPhone").value }).eq("id", me.id);
+    if (error) return msgTo("pMsg", error.message);
+    msgTo("pMsg", "تم الحفظ.", true); await showApp();
   };
 
   showApp();
