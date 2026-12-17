@@ -6,32 +6,36 @@
 <title>لوحة المهام</title>
 <style>
   @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap");
-  :root { --main: #2F5D62; --bg: #F4F6F5; --card: #FFFFFF; --text: #1F2A2C; --muted: #5B6B6E; }
-  * { box-sizing: border-box; font-family: "Cairo", Tahoma, sans-serif; }
-  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
-  .auth { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-  .card { background: var(--card); padding: 28px; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.08); margin-bottom: 16px; }
-  .brand { font-size: 22px; font-weight: 700; color: var(--main); margin-bottom: 4px; }
-  .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
-  .tabs button, .btn { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--main); cursor: pointer; font-size: 15px; }
-  .tabs button { flex: 1; background: #fff; color: var(--main); }
-  .tabs button.active, .btn { background: var(--main); color: #fff; }
-  .btn.ghost { background: #fff; color: var(--main); }
-  label { display: block; font-size: 14px; margin: 10px 0 6px; }
-  input, select { width: 100%; padding: 10px 12px; border: 1px solid #C9D2D0; border-radius: 8px; font-size: 15px; background: #fff; }
-  .row { display: flex; gap: 8px; align-items: center; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .stat { background: var(--bg); border-radius: 10px; padding: 10px; text-align: center; font-size: 13px; color: var(--muted); }
-  .stat b { display: block; font-size: 20px; color: var(--main); }
-  .task { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #E4EAE8; }
-  .task:last-child { border-bottom: none; }
-  .task small { color: var(--muted); }
-  .msg { font-size: 14px; min-height: 20px; margin-top: 10px; text-align: center; }
-  .err { color: #B00020; } .ok { color: #1B6E3A; }
-  .hidden { display: none !important; }
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  :root { --main:#2F5D62; --bg:#F4F6F5; --card:#fff; --text:#1F2A2C; --muted:#5B6B6E; --line:#E4EAE8; }
+  * { box-sizing:border-box; font-family:"Cairo",Tahoma,sans-serif; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); }
+  .wrap { max-width:780px; margin:0 auto; padding:20px 14px; }
+  .auth { display:flex; justify-content:center; align-items:center; min-height:100vh; }
+  .card { background:var(--card); padding:22px; border-radius:14px; box-shadow:0 6px 24px rgba(0,0,0,.07); margin-bottom:14px; }
+  .brand { font-size:22px; font-weight:700; color:var(--main); }
+  .sub { color:var(--muted); font-size:14px; margin-top:4px; }
+  .tabs { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .tab, .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--main); cursor:pointer; font-size:15px; background:#fff; color:var(--main); }
+  .tab.active, .btn { background:var(--main); color:#fff; }
+  .btn.ghost { background:#fff; color:var(--main); }
+  label { display:block; font-size:14px; margin:10px 0 6px; }
+  input, select { width:100%; padding:9px 11px; border:1px solid #C9D2D0; border-radius:8px; font-size:15px; background:#fff; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row > * { flex:1 1 140px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .stat { background:var(--bg); border-radius:10px; padding:10px; text-align:center; font-size:13px; color:var(--muted); }
+  .stat b { display:block; font-size:20px; color:var(--main); }
+  .task { padding:12px 0; border-bottom:1px solid var(--line); }
+  .task:last-child { border-bottom:none; }
+  .task-top { display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap; }
+  .meta { color:var(--muted); font-size:12px; margin-top:3px; }
+  .bar { height:8px; background:var(--line); border-radius:6px; overflow:hidden; margin-top:8px; }
+  .bar i { display:block; height:100%; background:var(--main); }
+  .msg { font-size:14px; min-height:20px; margin-top:10px; text-align:center; }
+  .err { color:#B00020; } .ok { color:#1B6E3A; }
+  .hidden { display:none !important; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px; }
+  .small { font-size:13px; }
 </style>
 </head>
 <body>
@@ -40,29 +44,22 @@
   <div class="card" style="width:360px">
     <div class="brand" style="text-align:center">لوحة المهام</div>
     <div class="sub" style="text-align:center">سجّل دخولك لمتابعة مهامك وفريقك</div>
-    <div class="tabs">
-      <button class="active" id="tabLogin">تسجيل الدخول</button>
-      <button id="tabRegister">تسجيل لأول مرة</button>
+    <div class="tabs" style="margin-top:16px">
+      <button class="tab active" id="tabLogin" style="flex:1">تسجيل الدخول</button>
+      <button class="tab" id="tabRegister" style="flex:1">تسجيل لأول مرة</button>
     </div>
     <form id="formLogin">
-      <label for="email">الإيميل</label>
-      <input id="email" type="email" required>
-      <label for="pw">كلمة المرور</label>
-      <input id="pw" type="password" required>
-      <button class="btn" style="width:100%;margin-top:16px" type="submit">تسجيل الدخول</button>
+      <label for="email">الإيميل</label><input id="email" type="email" required>
+      <label for="pw">كلمة المرور</label><input id="pw" type="password" required>
+      <button class="btn" style="width:100%;margin-top:14px" type="submit">تسجيل الدخول</button>
     </form>
     <form id="formRegister" class="hidden">
-      <label for="name">الاسم</label>
-      <input id="name" required>
-      <label for="title">المنصب</label>
-      <input id="title">
-      <label for="remail">الإيميل</label>
-      <input id="remail" type="email" required>
-      <label for="phone">رقم الجوال</label>
-      <input id="phone" type="tel">
-      <label for="rpw">كلمة المرور (8 أحرف على الأقل)</label>
-      <input id="rpw" type="password" minlength="8" required>
-      <button class="btn" style="width:100%;margin-top:16px" type="submit">إنشاء الحساب</button>
+      <label for="name">الاسم</label><input id="name" required>
+      <label for="title">المنصب</label><input id="title">
+      <label for="remail">الإيميل</label><input id="remail" type="email" required>
+      <label for="phone">رقم الجوال</label><input id="phone" type="tel">
+      <label for="rpw">كلمة المرور (8 أحرف على الأقل)</label><input id="rpw" type="password" minlength="8" required>
+      <button class="btn" style="width:100%;margin-top:14px" type="submit">إنشاء الحساب</button>
     </form>
     <div class="msg" id="authMsg"></div>
   </div>
@@ -70,30 +67,61 @@
 
 <div class="wrap hidden" id="appView">
   <div class="top">
-    <div>
-      <div class="brand">أهلاً، <span id="who"></span></div>
-      <div class="sub" id="meta"></div>
-    </div>
+    <div><div class="brand">أهلاً، <span id="who"></span></div><div class="sub" id="meta"></div></div>
     <button class="btn ghost" id="logout">خروج</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-view="mine">مهامي</button>
+    <button class="tab" data-view="team">مهام الفريق</button>
   </div>
 
   <div class="card">
     <div class="stats">
       <div class="stat"><b id="sTotal">0</b>الكل</div>
       <div class="stat"><b id="sProg">0</b>قيد التنفيذ</div>
-      <div class="stat"><b id="sDone">0</b>منجزة</div>
+      <div class="stat"><b id="sWait">0</b>بانتظار الاعتماد</div>
+      <div class="stat"><b id="sDone">0</b>منجزة / معتمدة</div>
     </div>
   </div>
 
   <div class="card">
-    <div class="brand" style="font-size:17px">مهامي</div>
-    <form id="formTask" style="margin-top:12px">
+    <div class="row">
+      <select id="fStatus">
+        <option value="">كل الحالات</option>
+        <option value="todo">قائمة</option>
+        <option value="in_progress">قيد التنفيذ</option>
+        <option value="paused">متوقفة</option>
+        <option value="pending_approval">بانتظار الاعتماد</option>
+        <option value="done">منجزة</option>
+        <option value="approved">معتمدة</option>
+      </select>
+      <select id="fPeriod">
+        <option value="">كل التواريخ</option>
+        <option value="today">اليوم</option>
+        <option value="week">هذا الأسبوع</option>
+        <option value="month">هذا الشهر</option>
+      </select>
+      <select id="fPerson" class="hidden"><option value="">كل الموظفين</option></select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="brand" style="font-size:17px">إضافة مهمة</div>
+    <form id="formTask" style="margin-top:10px">
       <div class="row">
-        <input id="tTitle" placeholder="اكتب مهمة جديدة" required>
-        <input id="tDate" type="date" style="max-width:160px">
-        <button class="btn" type="submit">إضافة</button>
+        <input id="tTitle" placeholder="عنوان المهمة" required>
+        <input id="tDate" type="date">
+        <select id="tAssign"><option value="">أسندها لنفسي</option></select>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="small" style="flex:0 0 auto"><input type="checkbox" id="tPersonal" style="width:auto"> شخصية (لا يراها أحد)</label>
+        <button class="btn" type="submit" style="flex:0 0 auto">إضافة</button>
       </div>
     </form>
+  </div>
+
+  <div class="card">
     <div id="tasks"></div>
     <div class="msg" id="appMsg"></div>
   </div>
@@ -104,80 +132,157 @@
   const sb = supabase.createClient("https://fkxbsheosrrrkymecmxb.supabase.co", "sb_publishable_nAnZ-abqJ8PALsdQh6BS-g_GuB-MFgr");
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const LABEL = {todo:"قائمة", in_progress:"قيد التنفيذ", paused:"متوقفة", pending_approval:"بانتظار الاعتماد", done:"منجزة", approved:"معتمدة"};
   const showMsg = (id, t, ok) => { $(id).textContent = t; $(id).className = "msg " + (ok ? "ok" : "err"); };
+  let me = null, people = {}, view = "mine";
 
+  // ---------- الدخول ----------
   $("tabLogin").onclick = () => { $("tabLogin").classList.add("active"); $("tabRegister").classList.remove("active"); $("formLogin").classList.remove("hidden"); $("formRegister").classList.add("hidden"); };
   $("tabRegister").onclick = () => { $("tabRegister").classList.add("active"); $("tabLogin").classList.remove("active"); $("formRegister").classList.remove("hidden"); $("formLogin").classList.add("hidden"); };
-
   $("formLogin").onsubmit = async e => {
     e.preventDefault();
     const { error } = await sb.auth.signInWithPassword({ email: $("email").value, password: $("pw").value });
     if (error) return showMsg("authMsg", "البيانات غير صحيحة، أو لم تؤكد إيميلك بعد.");
     await showApp();
   };
-
   $("formRegister").onsubmit = async e => {
     e.preventDefault();
-    const { data, error } = await sb.auth.signUp({
-      email: $("remail").value, password: $("rpw").value,
-      options: { data: { full_name: $("name").value, job_title: $("title").value, phone: $("phone").value } }
-    });
+    const { data, error } = await sb.auth.signUp({ email: $("remail").value, password: $("rpw").value,
+      options: { data: { full_name: $("name").value, job_title: $("title").value, phone: $("phone").value } } });
     if (error) return showMsg("authMsg", "تعذر إنشاء الحساب: " + error.message);
-    if (data.session) { await showApp(); return; }
+    if (data.session) return showApp();
     showMsg("authMsg", "تم إنشاء الحساب. أكّد إيميلك من الرسالة، ثم سجّل دخولك.", true);
   };
-
   $("logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
-  async function ensureProfile(user) {
-    const { data } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-    if (data) return data;
-    const m = user.user_metadata || {};
-    const row = { id: user.id, full_name: m.full_name || user.email, job_title: m.job_title || "", phone: m.phone || "" };
-    await sb.from("profiles").upsert(row);
-    return row;
-  }
-
+  // ---------- التهيئة ----------
   async function showApp() {
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return;
-    const p = await ensureProfile(user);
+    me = user;
+    const { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+    const p = prof || { full_name: user.user_metadata?.full_name || user.email, job_title: user.user_metadata?.job_title || "" };
+    if (!prof) await sb.from("profiles").upsert({ id: user.id, full_name: p.full_name, job_title: p.job_title, phone: user.user_metadata?.phone || "" });
     $("authView").classList.add("hidden");
     $("appView").classList.remove("hidden");
     $("who").textContent = p.full_name;
     $("meta").textContent = p.job_title || "";
-    await loadTasks(user.id);
+    await loadPeople();
+    await loadTasks();
   }
 
-  async function loadTasks(uid) {
-    const { data, error } = await sb.from("tasks").select("*").or(`owner_id.eq.${uid},created_by.eq.${uid}`).order("due_date", { ascending: true, nullsFirst: false });
+  async function loadPeople() {
+    const { data } = await sb.from("profiles").select("id, full_name");
+    people = {};
+    (data || []).forEach(p => people[p.id] = p.full_name);
+    const opts = Object.entries(people).map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("");
+    $("tAssign").innerHTML = `<option value="">أسندها لنفسي</option>` + opts;
+    $("fPerson").innerHTML = `<option value="">كل الموظفين</option>` + opts;
+  }
+
+  // ---------- التبويبات ----------
+  document.querySelectorAll(".tab[data-view]").forEach(b => b.onclick = () => {
+    view = b.dataset.view;
+    document.querySelectorAll(".tab[data-view]").forEach(x => x.classList.toggle("active", x === b));
+    $("fPerson").classList.toggle("hidden", view !== "team");
+    loadTasks();
+  });
+  ["fStatus","fPeriod","fPerson"].forEach(id => $(id).onchange = loadTasks);
+
+  // ---------- المهام ----------
+  function periodRange(p) {
+    const now = new Date(); const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (p === "today") return [d0, new Date(d0.getTime() + 86400000)];
+    if (p === "week") { const s = new Date(d0); s.setDate(d0.getDate() - d0.getDay()); return [s, new Date(s.getTime() + 7*86400000)]; }
+    if (p === "month") return [new Date(now.getFullYear(), now.getMonth(), 1), new Date(now.getFullYear(), now.getMonth() + 1, 1)];
+    return null;
+  }
+
+  async function loadTasks() {
+    if (!me) return;
+    let q = sb.from("tasks").select("*").order("due_date", { ascending: true, nullsFirst: false });
+    if (view === "mine") q = q.or(`owner_id.eq.${me.id},created_by.eq.${me.id}`);
+    else {
+      const who = $("fPerson").value;
+      q = q.eq("is_personal", false);
+      if (who) q = q.eq("owner_id", who);
+    }
+    const st = $("fStatus").value; if (st) q = q.eq("status", st);
+    const range = periodRange($("fPeriod").value);
+    if (range) q = q.gte("due_date", range[0].toISOString().slice(0,10)).lt("due_date", range[1].toISOString().slice(0,10));
+    const { data, error } = await q;
     if (error) return showMsg("appMsg", "تعذر تحميل المهام: " + error.message);
     const list = data || [];
     $("sTotal").textContent = list.length;
     $("sProg").textContent = list.filter(t => t.status === "in_progress").length;
+    $("sWait").textContent = list.filter(t => t.status === "pending_approval").length;
     $("sDone").textContent = list.filter(t => t.status === "done" || t.status === "approved").length;
-    $("tasks").innerHTML = list.length ? list.map(t => `
-      <div class="task">
-        <div><div>${esc(t.title)}</div><small>${t.due_date ? "التاريخ: " + esc(t.due_date) : "بدون تاريخ"} · ${t.progress}%</small></div>
-        <select data-id="${t.id}" class="statusSel" style="max-width:150px">
-          ${["todo","in_progress","paused","pending_approval","done","approved"].map(s => `<option value="${s}" ${s === t.status ? "selected" : ""}>${({todo:"قائمة",in_progress:"قيد التنفيذ",paused:"متوقفة",pending_approval:"بانتظار الاعتماد",done:"منجزة",approved:"معتمدة"})[s]}</option>`).join("")}
-        </select>
-      </div>`).join("") : "<div class='msg'>ما فيه مهام بعد. أضف أول مهمة.</div>";
-    document.querySelectorAll(".statusSel").forEach(sel => sel.onchange = async () => {
-      const { error } = await sb.from("tasks").update({ status: sel.value, progress: sel.value === "done" || sel.value === "approved" ? 100 : undefined }).eq("id", sel.dataset.id);
-      if (error) showMsg("appMsg", "تعذر التحديث: " + error.message);
-      else loadTasks(uid);
+    $("tasks").innerHTML = list.length ? list.map(renderTask).join("") : "<div class='msg'>ما فيه مهام تطابق الفلتر.</div>";
+    bindTasks();
+  }
+
+  function renderTask(t) {
+    const mine = t.owner_id === me.id || t.created_by === me.id;
+    const owner = people[t.owner_id] || "غير مسندة";
+    const opts = Object.entries(LABEL).map(([k, v]) => `<option value="${k}" ${k === t.status ? "selected" : ""}>${v}</option>`).join("");
+    return `
+    <div class="task" data-id="${t.id}">
+      <div class="task-top">
+        <div><b>${esc(t.title)}</b> ${t.is_personal ? "<span class='meta'>· شخصية</span>" : ""}
+          <div class="meta">المسند: ${esc(owner)} · التاريخ: ${t.due_date || "بدون"}</div></div>
+        <select class="stSel" ${mine ? "" : "disabled"} style="max-width:170px">${opts}</select>
+      </div>
+      <div class="bar"><i style="width:${t.progress}%"></i></div>
+      <div class="row" style="margin-top:8px">
+        <input type="range" min="0" max="100" step="5" value="${t.progress}" class="prog" ${mine ? "" : "disabled"} style="flex:1">
+        <span class="meta" style="flex:0 0 40px">${t.progress}%</span>
+        <select class="ownSel" ${mine ? "" : "disabled"} style="max-width:180px"><option value="">إسناد لـ...</option>${Object.entries(people).map(([id,n]) => `<option value="${id}" ${id===t.owner_id?"selected":""}>${esc(n)}</option>`).join("")}</select>
+        ${mine ? `<button class="btn ghost del" style="flex:0 0 auto">حذف</button>` : ""}
+      </div>
+    </div>`;
+  }
+
+  function bindTasks() {
+    document.querySelectorAll(".task").forEach(row => {
+      const id = row.dataset.id;
+      const st = row.querySelector(".stSel"), pr = row.querySelector(".prog"), ow = row.querySelector(".ownSel"), del = row.querySelector(".del");
+      if (st && !st.disabled) st.onchange = async () => {
+        const patch = { status: st.value, progress: st.value === "done" || st.value === "approved" ? 100 : undefined };
+        const { error } = await sb.from("tasks").update(patch).eq("id", id);
+        error ? showMsg("appMsg", "تعذر التحديث: " + error.message) : loadTasks();
+      };
+      if (pr && !pr.disabled) pr.onchange = async () => {
+        const v = Number(pr.value);
+        const patch = { progress: v, status: v === 100 ? "done" : undefined };
+        const { error } = await sb.from("tasks").update(patch).eq("id", id);
+        error ? showMsg("appMsg", "تعذر التحديث: " + error.message) : loadTasks();
+      };
+      if (ow && !ow.disabled) ow.onchange = async () => {
+        if (!ow.value) return;
+        const { error } = await sb.from("tasks").update({ owner_id: ow.value }).eq("id", id);
+        error ? showMsg("appMsg", "تعذر الإسناد: " + error.message) : loadTasks();
+      };
+      if (del) del.onclick = async () => {
+        if (!confirm("تبي تحذف هالمهمة؟")) return;
+        const { error } = await sb.from("tasks").delete().eq("id", id);
+        error ? showMsg("appMsg", "تعذر الحذف: " + error.message) : loadTasks();
+      };
     });
   }
 
   $("formTask").onsubmit = async e => {
     e.preventDefault();
-    const { data: { user } } = await sb.auth.getUser();
-    const { error } = await sb.from("tasks").insert({ title: $("tTitle").value, due_date: $("tDate").value || null, owner_id: user.id, created_by: user.id, is_personal: true });
+    const personal = $("tPersonal").checked;
+    const owner = $("tAssign").value || me.id;
+    const { error } = await sb.from("tasks").insert({
+      title: $("tTitle").value, due_date: $("tDate").value || null,
+      owner_id: owner, created_by: me.id, is_personal: personal || false,
+      status: "todo", progress: 0
+    });
     if (error) return showMsg("appMsg", "تعذر الإضافة: " + error.message);
-    $("tTitle").value = ""; $("tDate").value = "";
+    $("tTitle").value = ""; $("tDate").value = ""; $("tPersonal").checked = false; $("tAssign").value = "";
     showMsg("appMsg", "تمت إضافة المهمة.", true);
-    await loadTasks(user.id);
+    await loadTasks();
   };
 
   showApp();
