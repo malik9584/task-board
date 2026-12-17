@@ -228,6 +228,25 @@
     $("tabSettings").classList.toggle("hidden", !profile.is_manager);
     $("pName").value = profile.full_name; $("pTitle").value = profile.job_title || ""; $("pPhone").value = profile.phone || "";
     show(view);
+    subscribeLive();
+  }
+
+  // ---------- التحديث المباشر ----------
+  let liveChannel = null, liveTimer = null;
+  function subscribeLive() {
+    if (liveChannel) return;
+    const refresh = () => {
+      clearTimeout(liveTimer);
+      liveTimer = setTimeout(async () => {
+        await loadLookups();
+        show(view);
+      }, 300);
+    };
+    liveChannel = sb.channel("board-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "companies" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "task_watchers" }, refresh)
+      .subscribe();
   }
 
   async function loadSettings() {
