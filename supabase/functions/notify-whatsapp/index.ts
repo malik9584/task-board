@@ -20,11 +20,12 @@ Deno.serve(async (req) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const authHeader = req.headers.get("Authorization") ?? "";
   const token = authHeader.replace(/^Bearer\s+/i, "");
-  // The gateway already verified the JWT signature (verify_jwt). Read the user id from it.
-  let userId = "";
-  try { userId = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub ?? ""; } catch { userId = ""; }
-  if (!userId) return text("Unauthorized", 401);
+  // Verify the caller's token with Supabase Auth (signature checked by Auth itself).
+  if (!token) return text("Unauthorized", 401);
   const admin = createClient(url, serviceKey);
+  const { data: { user } } = await admin.auth.getUser(token);
+  if (!user) return text("Unauthorized", 401);
+  const userId = user.id;
   const { data: prof } = await admin.from("profiles").select("is_manager, is_active").eq("id", userId).maybeSingle();
   if (!prof?.is_manager || !prof?.is_active) return text("Forbidden", 403);
 
