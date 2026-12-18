@@ -553,7 +553,12 @@
     $("waTest").onclick = async () => {
       const to = $("waTo").value.trim();
       if (!to) return msgTo("waMsg", "اكتب الرقم أولاً.");
-      const { data, error } = await sb.functions.invoke("notify-whatsapp", { body: { to, body: "تجربة من لوحة المهام: الواتساب شغال ✅" } });
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return msgTo("waMsg", "انتهت جلستك. سجل دخول من جديد.");
+      const { data, error } = await sb.functions.invoke("notify-whatsapp", {
+        body: { to, body: "تجربة من لوحة المهام: الواتساب شغال ✅" },
+        headers: { Authorization: "Bearer " + session.access_token },
+      });
       if (error) return msgTo("waMsg", "فشل الإرسال: " + error.message);
       msgTo("waMsg", "تم إرسال الرسالة التجريبية.");
     };
