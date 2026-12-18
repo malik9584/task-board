@@ -545,7 +545,18 @@
       <label>شفافية الخلفية</label><input id="sOverlay" type="range" min="0" max="0.8" step="0.05" value="${settings.overlay || 0.25}">
       <label>شعار الشركة</label><input id="sLogo" type="file" accept="image/*">
       <div class="row" style="margin-top:14px"><button class="btn" id="sSave">حفظ الإعدادات</button></div>
-      <div class="msg" id="sMsg"></div>`;
+      <div class="msg" id="sMsg"></div>
+      <div class="brand" style="font-size:16px;margin-top:18px">تجربة واتساب</div>
+      <label>رقم الجوال (بصيغة دولية)</label><input id="waTo" placeholder="+966XXXXXXXXX">
+      <div class="row" style="margin-top:10px"><button class="btn" id="waTest">إرسال رسالة تجريبية</button></div>
+      <div class="msg" id="waMsg"></div>`;
+    $("waTest").onclick = async () => {
+      const to = $("waTo").value.trim();
+      if (!to) return msgTo("waMsg", "اكتب الرقم أولاً.");
+      const { data, error } = await sb.functions.invoke("notify-whatsapp", { body: { to, body: "تجربة من لوحة المهام: الواتساب شغال ✅" } });
+      if (error) return msgTo("waMsg", "فشل الإرسال: " + error.message);
+      msgTo("waMsg", "تم إرسال الرسالة التجريبية.");
+    };
     $("sSave").onclick = async () => {
       let logo_url = settings.logo_url;
       const f = $("sLogo").files[0];
