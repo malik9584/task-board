@@ -17,14 +17,15 @@ Deno.serve(async (req) => {
   const text = (msg: string, status: number) => new Response(msg, { status, headers: cors });
 
   const url = Deno.env.get("SUPABASE_URL")!;
-  const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const authHeader = req.headers.get("Authorization") ?? "";
-  const sb = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
-
   const token = authHeader.replace(/^Bearer\s+/i, "");
-  const { data: { user } } = await sb.auth.getUser(token);
-  if (!user) return text("Unauthorized", 401);
-  const { data: prof } = await sb.from("profiles").select("is_manager, is_active").eq("id", user.id).maybeSingle();
+  // The gateway already verified the JWT signature (verify_jwt). Read the user id from it.
+  let userId = "";
+  try { userId = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub ?? ""; } catch { userId = ""; }
+  if (!userId) return text("Unauthorized", 401);
+  const admin = createClient(url, serviceKey);
+  const { data: prof } = await admin.from("profiles").select("is_manager, is_active").eq("id", userId).maybeSingle();
   if (!prof?.is_manager || !prof?.is_active) return text("Forbidden", 403);
 
   const { to, body, dry_run } = await req.json().catch(() => ({}));
