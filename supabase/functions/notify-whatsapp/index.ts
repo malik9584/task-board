@@ -21,7 +21,8 @@ Deno.serve(async (req) => {
   const authHeader = req.headers.get("Authorization") ?? "";
   const sb = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
 
-  const { data: { user } } = await sb.auth.getUser();
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  const { data: { user } } = await sb.auth.getUser(token);
   if (!user) return text("Unauthorized", 401);
   const { data: prof } = await sb.from("profiles").select("is_manager, is_active").eq("id", user.id).maybeSingle();
   if (!prof?.is_manager || !prof?.is_active) return text("Forbidden", 403);
